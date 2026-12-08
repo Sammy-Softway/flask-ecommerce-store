@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Order History | DevGear{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Your Order History</h2>
+{% if orders %}
+<div class="d-flex flex-column gap-3">
+    {% for order in orders %}
+    <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center bg-white">
+            <div>
+                <strong>Order #{{ order.id }}</strong>
+                <span class="text-muted small ms-2">{{ order.created_at.strftime("%b %d, %Y at %H:%M UTC") }}</span>
+            </div>
+            <span class="badge bg-success text-uppercase">{{ order.status }}</span>
+        </div>
+        <div class="card-body">
+            <ul class="list-group list-group-flush mb-2">
+                {% for item in order.items %}
+                <li class="list-group-item d-flex justify-content-between px-0">
+                    <span>{{ item.product.name }} <span class="text-muted">x{{ item.quantity }}</span></span>
+                    <span>${{ "%.2f"|format((item.unit_price_cents * item.quantity) / 100) }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            <div class="text-end fw-bold">
+                Total: ${{ "%.2f"|format(order.total_amount_cents / 100) }}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p class="text-muted">You haven't placed any orders yet. <a href="{{ url_for('shop.index') }}">Start shopping</a>.</p>
+{% endif %}
+{% endblock %}

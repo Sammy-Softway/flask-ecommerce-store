@@ -1,5 +1,5 @@
 from flask import Flask
-from flask_login import LoginManager
+from flask_login import LoginManager, current_user
 from flask_wtf.csrf import CSRFProtect
 import click
 
@@ -21,6 +21,7 @@ def create_app() -> Flask:
     from app.models import db, User, Product
     from app.auth import auth_bp
     from app.shop import shop_bp
+    from app.checkout import checkout_bp
 
     db.init_app(app)
     with app.app_context():
@@ -28,12 +29,20 @@ def create_app() -> Flask:
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(shop_bp)
+    app.register_blueprint(checkout_bp)
 
     csrf.init_app(app)
 
     @login_manager.user_loader
     def load_user(user_id: str) -> User | None:
         return db.session.get(User, int(user_id))
+
+    @app.context_processor
+    def inject_cart_count() -> dict[str, int]:
+        if current_user.is_authenticated:
+            count = sum(item.quantity for item in current_user.cart_items)
+            return {"cart_count": count}
+        return {"cart_count": 0}
 
     @app.cli.command("make-admin")
     @click.argument("email")

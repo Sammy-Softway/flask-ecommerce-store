@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed | DevGear{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-sm border-success">
+            <div class="card-body p-4 text-center">
+                <span class="badge bg-success fs-6 mb-2">Payment Successful</span>
+                <h2 class="mb-2">Thank You for Your Order!</h2>
+                <p class="text-muted">Order #{{ order.id }} has been confirmed and is being prepared.</p>
+
+                <div class="table-responsive text-start my-4">
+                    <table class="table table-sm">
+                        <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Qty</th>
+                            <th class="text-end">Price Paid</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in order.items %}
+                        <tr>
+                            <td>{{ item.product.name }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td class="text-end">${{ "%.2f"|format((item.unit_price_cents * item.quantity) / 100) }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                        <tfoot>
+                        <tr class="fw-bold">
+                            <td colspan="2">Total Paid</td>
+                            <td class="text-end">${{ "%.2f"|format(order.total_amount_cents / 100) }}</td>
+                        </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-center gap-2">
+                    <a href="{{ url_for('checkout.orders') }}" class="btn btn-outline-dark">View Order History</a>
+                    <a href="{{ url_for('shop.index') }}" class="btn btn-dark">Continue Shopping</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

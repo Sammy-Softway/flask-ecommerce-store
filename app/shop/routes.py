@@ -128,7 +128,8 @@ def add_to_cart(product_id: int):
 
     db.session.commit()
     flash(f"Added {product.name} to your cart.", "success")
-    return redirect(url_for("shop.cart"))
+    return redirect(request.referrer or url_for("shop.index"))
+
 
 
 @shop_bp.route("/cart/remove/<int:item_id>", methods=["POST"])

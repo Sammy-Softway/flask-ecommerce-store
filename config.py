@@ -13,3 +13,4 @@ class Config:
         raise ValueError("FLASK_SECRET_KEY environment variable is not set")
     SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL", "sqlite:///store.db")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY")
