@@ -121,6 +121,9 @@ def add_to_cart(product_id: int):
         )
     )
     if cart_item:
+        if cart_item.quantity + 1 > product.stock_quantity:
+            flash(f"Cannot add more. Only {product.stock_quantity} left in stock.", "warning")
+            return redirect(request.referrer or url_for("shop.index"))
         cart_item.quantity += 1
     else:
         cart_item = CartItem(user_id=current_user.id, product_id=product.id, quantity=1)

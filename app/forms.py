@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
 from wtforms import StringField, PasswordField, SubmitField, TextAreaField, FloatField, IntegerField
-from wtforms.validators import DataRequired, Email, EqualTo, Length, URL, NumberRange
+from wtforms.validators import DataRequired, Email, EqualTo, Length, URL, NumberRange, InputRequired
 
 
 class RegisterForm(FlaskForm):
@@ -25,7 +25,7 @@ class ProductForm(FlaskForm):
     name = StringField('Name', validators=[DataRequired()])
     description = TextAreaField('Description', validators=[DataRequired()])
     price = FloatField('Price', validators=[DataRequired(), NumberRange(min=0.01)])
-    stock_quantity = IntegerField('Stock Quantity', validators=[DataRequired(), NumberRange(min=0)])
+    stock_quantity = IntegerField('Stock Quantity', validators=[InputRequired(), NumberRange(min=0)])
     category = StringField('Category', validators=[DataRequired()])
     image_url = StringField('Image URL', validators=[DataRequired(), URL()])
     submit = SubmitField('Submit')

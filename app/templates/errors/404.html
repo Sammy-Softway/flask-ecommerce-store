@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}404 Page Not Found | DevGear{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+  <h1 class="display-4 fw-bold">404</h1>
+  <p class="fs-5 text-muted mb-4">The page or product you are looking for could not be found.</p>
+  <a href="{{ url_for('shop.index') }}" class="btn btn-dark">Return to Catalog</a>
+</div>
+{% endblock %}
