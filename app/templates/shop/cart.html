@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Your Cart | DevGear{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Shopping Cart</h2>
+{% if cart_items %}
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+            <tr>
+                <th>Product</th>
+                <th>Unit Price</th>
+                <th>Quantity</th>
+                <th>Subtotal</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for item in cart_items %}
+            <tr>
+                <td>{{ item.product.name }}</td>
+                <td>${{ "%.2f"|format(item.product.price_cents / 100) }}</td>
+                <td>{{ item.quantity }}</td>
+                <td class="fw-semibold">${{ "%.2f"|format((item.product.price_cents * item.quantity) / 100) }}</td>
+                <td class="text-end">
+                    <form action="{{ url_for('shop.remove_from_cart', item_id=item.id) }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer d-flex justify-content-between align-items-center p-3">
+        <span class="fs-5 fw-bold">Total: ${{ "%.2f"|format(total_cents / 100) }}</span>
+        <span class="text-muted small">Checkout button connects in Stage 5</span>
+    </div>
+</div>
+{% else %}
+<p class="text-muted">Your cart is empty. <a href="{{ url_for('shop.index') }}">Browse the catalog</a>.</p>
+{% endif %}
+{% endblock %}

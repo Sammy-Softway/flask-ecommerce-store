@@ -1,4 +1,4 @@
-from flask import abort, flash, redirect, render_template, url_for
+from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from app.auth.decorators import admin_required
@@ -44,7 +44,56 @@ def add_product():
         flash("Product added to catalog.", "success")
         return redirect(url_for("shop.index"))
 
-    return render_template("shop/add_product.html", form=form)
+    return render_template("shop/add_product.html", form=form, title="Add New Product")
+
+
+@shop_bp.route("/admin/product/<int:product_id>/edit", methods=["GET", "POST"])
+@login_required
+@admin_required
+def edit_product(product_id: int):
+    product = db.get_or_404(Product, product_id)
+    form = ProductForm(obj=product)
+
+    if request.method == "GET":
+        form.price.data = product.price_cents / 100
+
+    if form.validate_on_submit():
+        name = form.name.data.strip()
+        duplicate = db.session.scalar(
+            db.select(Product).where(Product.name == name, Product.id != product.id)
+        )
+        if duplicate:
+            flash("Another product with this name already exists.", "danger")
+            return redirect(url_for("shop.edit_product", product_id=product.id))
+
+        product.name = name
+        product.description = form.description.data.strip()
+        product.price_cents = round(form.price.data * 100)
+        product.stock_quantity = form.stock_quantity.data
+        product.category = form.category.data.strip()
+        product.image_url = form.image_url.data.strip()
+
+        db.session.commit()
+        flash("Product updated successfully.", "success")
+        return redirect(url_for("shop.product_detail", product_id=product.id))
+
+    return render_template("shop/add_product.html", form=form, title="Edit Product")
+
+
+@shop_bp.route("/admin/product/<int:product_id>/delete", methods=["POST"])
+@login_required
+@admin_required
+def delete_product(product_id: int):
+    product = db.get_or_404(Product, product_id)
+    if product.order_items:
+        flash("Cannot delete a product with past orders. Set stock quantity to 0 instead.", "warning")
+        return redirect(url_for("shop.product_detail", product_id=product.id))
+
+    db.session.execute(db.delete(CartItem).where(CartItem.product_id == product.id))
+    db.session.delete(product)
+    db.session.commit()
+    flash("Product deleted from catalog.", "info")
+    return redirect(url_for("shop.index"))
 
 
 @shop_bp.route("/cart")

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Catalog | DevGear{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Developer & Desk Setup Gear</h2>
+{% if products %}
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    {% for product in products %}
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <img src="{{ product.image_url }}" class="card-img-top" alt="{{ product.name }}"
+                 style="height: 200px; object-fit: cover;">
+            <div class="card-body d-flex flex-column">
+                <span class="badge bg-secondary align-self-start mb-2">{{ product.category }}</span>
+                <h5 class="card-title">
+                    <a href="{{ url_for('shop.product_detail', product_id=product.id) }}"
+                       class="text-decoration-none text-dark">
+                        {{ product.name }}
+                    </a>
+                </h5>
+                <p class="card-text text-muted small flex-grow-1">{{ product.description[:100] }}...</p>
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <span class="fw-bold fs-5">${{ "%.2f"|format(product.price_cents / 100) }}</span>
+                    <form action="{{ url_for('shop.add_to_cart', product_id=product.id) }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-dark btn-sm" {% if product.stock_quantity
+                        < 1 %}disabled{% endif %}>
+                        {{ "Add to Cart" if product.stock_quantity > 0 else "Out of Stock" }}
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p class="text-muted">No products in the catalog yet.</p>
+{% endif %}
+{% endblock %}

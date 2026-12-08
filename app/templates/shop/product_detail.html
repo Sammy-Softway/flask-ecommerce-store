@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} | DevGear{% endblock %}
+
+{% block content %}
+<div class="row g-4 bg-white p-4 rounded shadow-sm">
+    <div class="col-md-6">
+        <img src="{{ product.image_url }}" class="img-fluid rounded" alt="{{ product.name }}">
+    </div>
+    <div class="col-md-6 d-flex flex-column">
+        <span class="badge bg-secondary align-self-start mb-2">{{ product.category }}</span>
+        <h2>{{ product.name }}</h2>
+        <p class="fs-4 fw-bold text-primary my-2">${{ "%.2f"|format(product.price_cents / 100) }}</p>
+        <p class="text-muted">{{ product.description }}</p>
+        <p class="small">In stock: <strong>{{ product.stock_quantity }}</strong></p>
+
+        <form action="{{ url_for('shop.add_to_cart', product_id=product.id) }}" method="POST" class="mt-auto">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-dark btn-lg w-100" {% if product.stock_quantity
+            < 1 %}disabled{% endif %}>
+            {{ "Add to Cart" if product.stock_quantity > 0 else "Out of Stock" }}
+            </button>
+        </form>
+
+        {% if current_user.is_authenticated and current_user.is_admin %}
+        <div class="d-flex gap-2 mt-3 pt-3 border-top">
+            <a href="{{ url_for('shop.edit_product', product_id=product.id) }}" class="btn btn-outline-secondary w-50">
+                Edit Product
+            </a>
+            <form action="{{ url_for('shop.delete_product', product_id=product.id) }}" method="POST" class="w-50"
+                  onsubmit="return confirm('Delete this product permanently?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline-danger w-100">Delete Product</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

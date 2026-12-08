@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_formhelpers.html" import render_field %}
+{% block title %}{{ title or "Add New Product" }} | DevGear{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="mb-3">{{ title or "Add New Product" }}</h3>
+                <form method="POST" novalidate>
+                    {{ form.hidden_tag() }}
+                    {{ render_field(form.name) }}
+                    {{ render_field(form.category) }}
+                    {{ render_field(form.price) }}
+                    {{ render_field(form.stock_quantity) }}
+                    {{ render_field(form.image_url) }}
+                    {{ render_field(form.description) }}
+                    {{ form.submit(class="btn btn-dark w-100", value="Save Product") }}
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
