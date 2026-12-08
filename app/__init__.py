@@ -16,12 +16,14 @@ def create_app() -> Flask:
 
     from app.models import db, User
     from app.auth import auth_bp
+    from app.shop import shop_bp
 
     db.init_app(app)
     with app.app_context():
         db.create_all()
 
     app.register_blueprint(auth_bp)
+    app.register_blueprint(shop_bp)
 
     @login_manager.user_loader
     def load_user(user_id: str) -> User | None:
